@@ -26,6 +26,37 @@ Statuses: OPEN / IN PROGRESS / BLOCKED / DONE. P0 = foundation/MVP; P1 = core re
 **Adversarial review:** aggregate AUROC can hide calibration failures and subgroup differences; report prevalence, denominators and uncertainty, and mark unsupported slices inconclusive. Corruptions may change label meaning or test an unrealistic shift; record transformation plausibility and separate synthetic evidence from observed domain shift. Better calibration on development data can worsen under shift; compare raw and calibrated on locked test cases. Test-set threshold tuning, patch/patient correlation and missing grouping metadata can invalidate inference; log these as explicit limitations and stop stronger conclusions when necessary.
 
 
+## Implementation blueprint — first 90 days
+
+This expands the active cycle within the existing backlog. Portfolio sequencing: QMI weeks 1–2 and 7–8, XAI weeks 3–4 and 9–10, REL weeks 5–6 and 11–12. Budget 20 h/week total, approximately 80 h per repo; unresolved gates precede calendar dates. Each first release is independent, not a clinical deployment.
+
+### Phase A: reproducible calibration and shift benchmark (weeks 5–6, REL-001–009)
+| Checkpoint | Build and verify |
+|---|---|
+| A1 | Installable package, offline CLI/CI, `src/rel/datasets.py`, `models.py`, `shifts.py`, `metrics.py`, `calibration.py`, `evaluation.py`, `reporting.py`, `cli.py` (split modules if warranted), `tests/`, `configs/r01_r03_pilot.yaml`, dependency lock, source/terms/group/split manifest, ignored data/artifacts. |
+| A2 | Implement known synthetic no-shift, covariate, prevalence and conditional shifts; explicit output-null and output-relevant controls with independently verified frozen-function behavior. Test seeded reproducibility, split integrity and known-label shifts. |
+| A3 | Implement hand-checkable AUROC/AUPRC, confusion, Brier/NLL and ECE bins, risk-coverage; test score orientation, prevalence, ties, zero/empty/one-class groups, flags and fixed-threshold logic. Compare reference library values where appropriate. |
+| A4 | Audit MedMNIST/MedMNIST-C terms, supported task/resolution, grouping and official splits. Select one feasible binary task before training, implement small baseline and validation-only calibrator; lock threshold and save model/checkpoint/preprocess hashes. Use a common XAI dataset only if it matches scope. |
+| A5 | Execute R01–R03: clean and at least 3 declared corruption severities on matched held-out cases; reuse established MedMNIST-C definitions where appropriate, record raw/calibrated and fixed-threshold differences, paired uncertainty, failure cases and actual seed count. Save manifest, metric table and reliability curves. Complete focused full-method comparison against MedMNIST-C, 2026 construct-valid monitoring and 2025 shift identification work. |
+
+**Release A gate:** `rel run synthetic --profile toy` and `rel run benchmark --profile pilot` reproducible with real inspected artifacts, relevant tests and no test-label fitting. If data/compute prevents R01–R03, release synthetic result clearly as partial; M0 remains incomplete.
+
+### Phase B: site shift and selective prediction (weeks 11–12, REL-010–014)
+| Checkpoint | Build and verify |
+|---|---|
+| B1 | Audit WILDS Camelyon17 site/slide roles, license and compute, freeze official ID/OOD evaluation. Train or use documented strong ERM baseline with fixed limited development profile (REL-010); record patch-level limitations. If site access/compute blocks tasks, log blocker and continue independent REL-012–013 where dependencies completed. |
+| B2 | REL-011: compare one literature-justified domain robustness variant with matched baseline only if B1 complete and time/resources permit. No cross-site test adaptation or post-hoc selection. |
+| B3 | REL-012–013: implement confidence/entropy, MC dropout or low-cost ensemble adapters as feasible; verify deterministic fixtures, score orientation, uncertainty contract and actual coverage. Compare fixed validation threshold with retrospective matched-coverage risk (primary target predefined), AURC, group rejection, compute and uncertainty intervals. |
+| B4 | REL-014: confidence and embedding/energy OOD score benchmark if independent site/OOD roles available; report detection AUROC, AUPRC, false positive rates at predeclared target, and distinguish OOD from individual prediction error. Export R04–R06 where actually executed, with configs, manifests, per-case authorized aggregates and failure notes. |
+
+**Release B gate:** real site and uncertainty experiments with dependencies verified; no claim of M1 completion when any required task is blocked or incomplete. After 90 days: REL-015–018 (sequential replay with null/harmful/benign shifts, delayed labels, false alerts/delay/missed harm, regression gate with pass/fail/inconclusive), then only approved P2 expansions for clinical data and separate synthetic dialogue reliability.
+
+### Engineering and evidence contract
+- Proposed commands are plans, not yet implemented. CI: `ruff check .`, `pytest -q`, offline synthetic smoke. Pin dependency versions after install; avoid unnecessary model families, GPUs, dashboards and external LLMs.
+- Each `runs/<run_id>/` includes `run.json` (commit/config/data/split/model/calibration versions, seeds, hardware, duration, status), `metrics.csv`, `cases.csv` (synthetic or permitted keys), shift manifest, reliability plots and invalid/failure log; publish only safe aggregates and reproduction steps. Add `experiments/R01_R03.md` and `experiments/R04_R06.md` with claim, prior-art contrast, actual outcomes and limitations.
+- Stop on split/mislabeled cohort or calibration leakage; never convert synthetic corruption into claims of clinical safety. If group metadata missing, make uncertainty/limits explicit. On 16 GB RAM/6 GB VRAM, use small models, capped patch count and measured resource budget; no unplanned infrastructure cost.
+
+
 ## P0 — reliability benchmark MVP
 | ID | Task | Depends | Definition of done |
 |---|---|---|---|
