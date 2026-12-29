@@ -1,0 +1,23 @@
+{
+  "method": "temperature",
+  "temperature": 2.0649600864974897,
+  "validation_confidence_thresholds": {
+    "raw": 0.6819501937245435,
+    "calibrated": 0.5913088510941431
+  },
+  "validation_n": 300,
+  "validation_hash": "f081cb5f361c041f1fbdcb486e6cc6f29843453c72f0826c8bb5c8b6f6a1eee9",
+  "model_coefficients": [
+    [
+      1.611108944714254,
+      -0.7918984822541746
+    ]
+  ],
+  "model_intercept": [
+    0.015308012579545411
+  ],
+  "model_features": [
+    0,
+    1
+  ]
+}

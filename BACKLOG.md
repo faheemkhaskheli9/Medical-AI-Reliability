@@ -1,13 +1,21 @@
 # Ordered implementation backlog
 
 ## Execution policy
-All tasks below are open; this is the authoritative backlog. Work in dependency order, pick the earliest unblocked priority, and update task status with commit, tests, actual artifacts and unresolved limitations. One logical change per commit; run relevant tests, lint and smoke run before committing. Do not mark experiments complete before real execution and inspection. Record literature/source links and adversarial review in an experiment note before implementing each method. Do not regenerate the backlog instead of implementing open work. Reassess scope after actual pilot data, resource measurements and research review.
+Tasks below are OPEN unless explicitly tracked in the implementation status; this is the authoritative backlog. Work in dependency order, pick the earliest unblocked priority, and update task status with commit, tests, actual artifacts and unresolved limitations. One logical change per commit; run relevant tests, lint and smoke run before committing. Do not mark experiments complete before real execution and inspection. Record literature/source links and adversarial review in an experiment note before implementing each method. Do not regenerate the backlog instead of implementing open work. Reassess scope after actual pilot data, resource measurements and research review.
 
 Statuses: OPEN / IN PROGRESS / BLOCKED / DONE. P0 = foundation/MVP; P1 = core research; P2 = expansion conditional on evidence/access. All acceptance criteria are engineering/research targets, not clinical standards. Every experiment must have versioned configuration, data provenance, fixed splits, actual results, code commit, reproduced commands and limitations. Negative results count; fabricated values never count.
 
+## Implementation status — basic code (2026-12-29)
+
+REL-001, REL-003–005, REL-007 and REL-009: IN PROGRESS (synthetic pilot, five tests, wheel and installed CLI verified). REL-002, REL-006 and REL-008 remain OPEN. MedMNIST/MedMNIST-C rights, grouping, image benchmark, real site shift, repeated-seed confidence intervals, delayed-label monitoring and full M0 remain pending.
+
+**Actual verification:** `python -m unittest discover -s tests -v`, source compilation, offline wheel build, wheel installation without fetching dependencies, and installed CLI rerun with byte-identical aggregate metrics passed. The [example report](examples/pilot/run.json) records actual configuration/source/input hashes and limitations. Ruff was unavailable locally; CI workflow configured, hosted CI not yet verified. No clinical data used. Seven synthetic shift conditions, raw and calibrated results (14 aggregate and 4,200 prediction rows). Clean synthetic AUROC 0.844; Brier 0.169 raw versus 0.163 calibrated. Output-null prediction metrics are identical. This is a controlled simulation with intentionally scaled logits.
+
+Next: finish incomplete foundation acceptance criteria and full method/rights review before expanding. Do not mark M0 complete from this smoke pilot.
+
 ## Active implementation cycle — 2026-12-29
 
-**Focus:** R01–R03, a reproducible clean/shifted calibration pilot; this is the third two-week block (weeks 5–6) of a six-week portfolio cycle across the three medical research repositories, approximately 40 focused hours (4 hours/day, 5 days/week). Estimates are conditional on public data access and local compute. All tasks remain OPEN until verified.
+**Focus:** R01–R03, a reproducible clean/shifted calibration pilot; this is the third two-week block (weeks 5–6) of a six-week portfolio cycle across the three medical research repositories, approximately 40 focused hours (4 hours/day, 5 days/week). Estimates are conditional on public data access and local compute. Task statuses are tracked below; no experiment is complete until verified.
 
 | Working block | Existing tasks | Concrete output and acceptance check |
 |---|---|---|
@@ -52,7 +60,7 @@ This expands the active cycle within the existing backlog. Portfolio sequencing:
 **Release B gate:** real site and uncertainty experiments with dependencies verified; no claim of M1 completion when any required task is blocked or incomplete. After 90 days: REL-015–018 (sequential replay with null/harmful/benign shifts, delayed labels, false alerts/delay/missed harm, regression gate with pass/fail/inconclusive), then only approved P2 expansions for clinical data and separate synthetic dialogue reliability.
 
 ### Engineering and evidence contract
-- Proposed commands are plans, not yet implemented. CI: `ruff check .`, `pytest -q`, offline synthetic smoke. Pin dependency versions after install; avoid unnecessary model families, GPUs, dashboards and external LLMs.
+- The synthetic pilot command is implemented; additional planned commands are not. CI: `ruff check .`, `pytest -q`, offline synthetic smoke. Pin dependency versions after install; avoid unnecessary model families, GPUs, dashboards and external LLMs.
 - Each `runs/<run_id>/` includes `run.json` (commit/config/data/split/model/calibration versions, seeds, hardware, duration, status), `metrics.csv`, `cases.csv` (synthetic or permitted keys), shift manifest, reliability plots and invalid/failure log; publish only safe aggregates and reproduction steps. Add `experiments/R01_R03.md` and `experiments/R04_R06.md` with claim, prior-art contrast, actual outcomes and limitations.
 - Stop on split/mislabeled cohort or calibration leakage; never convert synthetic corruption into claims of clinical safety. If group metadata missing, make uncertainty/limits explicit. On 16 GB RAM/6 GB VRAM, use small models, capped patch count and measured resource budget; no unplanned infrastructure cost.
 

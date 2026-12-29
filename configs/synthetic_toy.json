@@ -1,0 +1,19 @@
+{
+  "experiment": "synthetic_reliability",
+  "profile": "toy",
+  "seed": 19,
+  "train_n": 800,
+  "validation_n": 300,
+  "test_n": 300,
+  "bins": 10,
+  "decision_threshold": 0.5,
+  "target_validation_coverage": 0.8,
+  "covariate_severities": [
+    0.5,
+    1.0,
+    2.0
+  ],
+  "conditional_change": 3.6,
+  "prior_prevalence": 0.8,
+  "logit_scale": 1.8
+}

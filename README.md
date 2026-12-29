@@ -1,6 +1,22 @@
 # Medical AI Reliability
 
-**Status:** Research design; all implementation, measurements and validation are pending.
+**Status:** Basic CPU synthetic reliability pilot implemented and executed; medical-image and external-site validation pending.
+
+## Quickstart: implemented synthetic pilot (v0.1.0)
+
+Controlled no-shift, covariate, prior, conditional and output-null shifts; logistic baseline and validation-only temperature scaling; AUROC/AUPRC, confusion, Brier/NLL/ECE, reliability bins, tie-aware risk-coverage/AURC and validation-fixed abstention. The raw logits are intentionally over-scaled to exercise calibration.
+
+```bash
+python -m venv .venv
+# Activate the virtual environment for your operating system.
+python -m pip install -c requirements-lock.txt -e .
+python -m unittest discover -s tests -v
+rel run synthetic --profile toy --config configs/synthetic_toy.json --output runs/rel-toy
+```
+
+The output directory must be new; choose another path for repeat runs. It contains a run manifest, case-level CSV and metric summary. See [measured synthetic example](examples/pilot/README.md), [metrics](examples/pilot/metrics.csv) and [provenance](examples/pilot/run.json). Seven synthetic shift conditions, raw and calibrated results (14 aggregate and 4,200 prediction rows). Clean synthetic AUROC 0.844; Brier 0.169 raw versus 0.163 calibrated. Output-null prediction metrics are identical. This is a controlled simulation with intentionally scaled logits.
+
+Local source tests, wheel build and installed CLI reproduction passed on Python 3.12; Ruff and hosted CI are configured but were not executed locally. Synthetic pilot only, not patient care or a claim of research novelty. The [backlog](BACKLOG.md) tracks incomplete scope.
 
 ## Mission
 Build a research testbed for measuring and managing failures of medical AI as data, populations, acquisition or model versions change. Study discrimination, calibration, uncertainty, out-of-distribution detection, selective prediction, drift monitoring and reproducible release evaluation. The primary deliverable is a transparent reliability benchmark with measured limitations rather than a claim that a model is safe.

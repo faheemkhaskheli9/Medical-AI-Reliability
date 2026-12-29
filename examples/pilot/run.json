@@ -1,0 +1,53 @@
+{
+  "status": "completed_synthetic_pilot",
+  "clinical_validation": false,
+  "config": {
+    "experiment": "synthetic_reliability",
+    "profile": "toy",
+    "seed": 19,
+    "train_n": 800,
+    "validation_n": 300,
+    "test_n": 300,
+    "bins": 10,
+    "decision_threshold": 0.5,
+    "target_validation_coverage": 0.8,
+    "covariate_severities": [
+      0.5,
+      1.0,
+      2.0
+    ],
+    "conditional_change": 3.6,
+    "prior_prevalence": 0.8,
+    "logit_scale": 1.8
+  },
+  "config_sha256": "546507521a27b1a9862a22161671084fd773b8858f2d9fbd07c7d65ee3eb212a",
+  "input_hashes": {
+    "train": "2bc7c7f6eedc0eeea1219030a765f94e3b41a70b12e24d146be6fa67080e03d4",
+    "validation": "f081cb5f361c041f1fbdcb486e6cc6f29843453c72f0826c8bb5c8b6f6a1eee9",
+    "clean": "ac4a3e7da6f2aad99b91ecde9cbcb29f609856c7f728b9e5724ee26a991b38b1",
+    "output_null": "531101b2956cb2e473fbf0c25dc213c65b009e07a7f2a54f93742d5c202b3fdd",
+    "covariate_0.5": "b021e689f8686c261ac2ebdad1aab166915dad65a72920b0059d4bedbec67ddc",
+    "covariate_1.0": "ae95bbb36f8fd25fe71ba560ae64e9ce26268f91e68e054241eb56a13dfece5d",
+    "covariate_2.0": "46ac4959fac20ff3197b333097360afaac42806d44aafcb08edfdd44d698b6e4",
+    "prior": "24c643260e5504460c08730adfe45a1263756bf8a2ce09d5a9bcc35e95b6f2ab",
+    "conditional": "284d71878af505a7cfed8c2e8c65956be385cb17eeb0cda7877adf624e56889b"
+  },
+  "git_commit": null,
+  "source_sha256": "1cc27a5ff8b7f3ad1a45403046376b047e7953c7f51d71d12fe87ae77d64cf4d",
+  "python": "3.12.16",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "dependencies": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0"
+  },
+  "duration_seconds": 0.15256703099998958,
+  "limitations": [
+    "Synthetic controlled distributions only; independent rather than paired shifted cohorts except output-null.",
+    "Raw logits are deliberately over-scaled; observed calibration effects are demonstration only.",
+    "No MedMNIST-C, site validation, delayed-label monitoring or medical safety claims.",
+    "Single training seed and no confidence intervals; thresholds fixed from validation."
+  ],
+  "metric_rows": 14,
+  "case_rows": 4200
+}
