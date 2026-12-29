@@ -5,6 +5,25 @@ All tasks below are open; this is the authoritative backlog. Work in dependency 
 
 Statuses: OPEN / IN PROGRESS / BLOCKED / DONE. P0 = foundation/MVP; P1 = core research; P2 = expansion conditional on evidence/access. All acceptance criteria are engineering/research targets, not clinical standards. Every experiment must have versioned configuration, data provenance, fixed splits, actual results, code commit, reproduced commands and limitations. Negative results count; fabricated values never count.
 
+## Active implementation cycle — 2026-12-29
+
+**Focus:** R01–R03, a reproducible clean/shifted calibration pilot; this is the third two-week block (weeks 5–6) of a six-week portfolio cycle across the three medical research repositories, approximately 40 focused hours (4 hours/day, 5 days/week). Estimates are conditional on public data access and local compute. All tasks remain OPEN until verified.
+
+| Working block | Existing tasks | Concrete output and acceptance check |
+|---|---|---|
+| 1 (6 h) | REL-001,003 | Installable package, typed config/CLI, dependency lock, pytest/ruff CI and offline synthetic smoke run. Implement source/terms/group/label manifest and split-integrity tests; reject duplicates, track missing grouping. |
+| 2 (8 h) | REL-002 | Evidence table of at least 10 relevant original studies on calibration, selective prediction, corruption/site shift, OOD and drift. Verify original papers and official dataset terms; record differences between error detection, shift detection and clinical validation. Identify a bounded hypothesis and counterexamples before implementing methods. |
+| 3 (8 h) | REL-004,005 | Deterministic synthetic covariate, prior and conditional shifts with known labels; implement discrimination, calibration and risk-coverage metrics. Verify hand-computable fixtures, score orientation, class-degenerate behavior and no division by zero; flag invalid results. |
+| 4 (10 h) | REL-006,007 | Lock one feasible binary MedMNIST task (candidate PneumoniaMNIST; confirm terms and split metadata before selection). Train small CPU/GPU-optional baseline, fit calibration on validation only, select fixed threshold and serialize provenance. Use development data for any model choices. |
+| 5 (8 h) | REL-008,009 | Apply at least three predeclared corruption severity levels to matched held-out cases, with clean control and plausibility review. Compare clean/shift metrics and raw/calibrated results; generate paired estimates, uncertainty intervals, reliability plots and representative errors. |
+
+**First executable result:** a single CPU-friendly synthetic command plus a small public-image pilot (proposed `rel run synthetic --profile toy` and `rel run benchmark --profile pilot`) produces versioned case predictions, corruption manifest, calibration artifact, metric tables and plots. R01 AUROC/AUPRC and fixed-threshold confusion, R02 Brier/NLL plus reliability curve, R03 paired degradation from clean conditions. Compare without recalibrating on test data; target at least three training seeds if feasible, preserve actual seed counts and note missing grouping metadata. Report all failed/inconclusive runs. Do not describe artificial corruption as site/clinical validation.
+
+**Gate to the following cycle:** REL-001–009 and actual R01–R03 evidence, or explicitly scoped exploratory synthetic result if data/compute blocks public-image run (M0 remains incomplete in that case). Next prioritize REL-010/011 and REL-012/013, using untouched site splits, comparable baselines and fixed-versus-matched-coverage analyses. Defer dashboards, live alerting and clinical conversations. Coordinate the future image benchmark with Explainable-Medical-AI only if dataset/task/terms permit; use matched case IDs, compatible model output contracts and separate evaluation hypotheses. Never expose private prompt or clinical data.
+
+**Adversarial review:** aggregate AUROC can hide calibration failures and subgroup differences; report prevalence, denominators and uncertainty, and mark unsupported slices inconclusive. Corruptions may change label meaning or test an unrealistic shift; record transformation plausibility and separate synthetic evidence from observed domain shift. Better calibration on development data can worsen under shift; compare raw and calibrated on locked test cases. Test-set threshold tuning, patch/patient correlation and missing grouping metadata can invalidate inference; log these as explicit limitations and stop stronger conclusions when necessary.
+
+
 ## P0 — reliability benchmark MVP
 | ID | Task | Depends | Definition of done |
 |---|---|---|---|
