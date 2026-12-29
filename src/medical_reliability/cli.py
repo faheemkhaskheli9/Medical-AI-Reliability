@@ -3,16 +3,30 @@ import json
 from pathlib import Path
 
 from .experiment import DEFAULT_CONFIG, run
+from .image_experiment import run_image
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Synthetic reliability benchmark")
     parser.add_argument("command", choices=["run"])
-    parser.add_argument("experiment", choices=["synthetic"])
+    parser.add_argument("experiment", choices=["synthetic", "image"])
     parser.add_argument("--profile", choices=["toy"], default="toy")
     parser.add_argument("--config", type=Path)
     parser.add_argument("--output", type=Path, default=Path("runs/rel-toy"))
+    parser.add_argument("--dataset", type=Path, help="Verified local 28x28 binary NPZ")
+    parser.add_argument("--sha256", help="Expected SHA256 of the local dataset")
+    parser.add_argument("--confirm-data-terms", action="store_true")
     args = parser.parse_args(argv)
+    if args.experiment == "image":
+        if args.config:
+            parser.error("image pilot does not accept tabular config")
+        if args.dataset and (not args.sha256 or not args.confirm_data_terms):
+            parser.error("local data requires --sha256 and --confirm-data-terms")
+        run_image(args.output, args.dataset, args.sha256, args.confirm_data_terms)
+        print(f"Image pilot artifacts: {args.output}")
+        return
+    if args.dataset or args.sha256 or args.confirm_data_terms:
+        parser.error("dataset arguments are only for image")
     config = json.loads(args.config.read_text()) if args.config else DEFAULT_CONFIG
     run(args.output, config)
     print(f"Reliability synthetic artifacts: {args.output}")

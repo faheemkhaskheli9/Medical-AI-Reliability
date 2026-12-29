@@ -1,0 +1,9 @@
+{
+  "temperature": 0.04978733179003401,
+  "validation_n": 80,
+  "validation_thresholds": {
+    "raw": 0.7408899491369426,
+    "calibrated": 0.9999999993150038
+  },
+  "validation_images_hash": "d43f06a58cb75df63cb9ec052ef6e9d55f613bb60ed349531814a5b00b0a18f5"
+}

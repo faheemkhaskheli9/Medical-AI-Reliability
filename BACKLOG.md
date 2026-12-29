@@ -9,9 +9,16 @@ Statuses: OPEN / IN PROGRESS / BLOCKED / DONE. P0 = foundation/MVP; P1 = core re
 
 REL-001, REL-003–005, REL-007 and REL-009: IN PROGRESS (synthetic pilot, five tests, wheel and installed CLI verified). REL-002, REL-006 and REL-008 remain OPEN. MedMNIST/MedMNIST-C rights, grouping, image benchmark, real site shift, repeated-seed confidence intervals, delayed-label monitoring and full M0 remain pending.
 
-**Actual verification:** `python -m unittest discover -s tests -v`, source compilation, offline wheel build, wheel installation without fetching dependencies, and installed CLI rerun with byte-identical aggregate metrics passed. The [example report](examples/pilot/run.json) records actual configuration/source/input hashes and limitations. Ruff was unavailable locally; CI workflow configured, hosted CI not yet verified. No clinical data used. Seven synthetic shift conditions, raw and calibrated results (14 aggregate and 4,200 prediction rows). Clean synthetic AUROC 0.844; Brier 0.169 raw versus 0.163 calibrated. Output-null prediction metrics are identical. This is a controlled simulation with intentionally scaled logits.
+**Actual verification:** `python -m unittest discover -s tests -v`, source compilation, offline wheel build, wheel installation without fetching dependencies, and installed CLI rerun with byte-identical aggregate metrics passed. The [example report](examples/pilot/run.json) records actual configuration/source/input hashes and limitations. Ruff was unavailable locally; v0.1.0 hosted CI subsequently completed successfully. No clinical data used. Seven synthetic shift conditions, raw and calibrated results (14 aggregate and 4,200 prediction rows). Clean synthetic AUROC 0.844; Brier 0.169 raw versus 0.163 calibrated. Output-null prediction metrics are identical. This is a controlled simulation with intentionally scaled logits.
 
 Next: finish incomplete foundation acceptance criteria and full method/rights review before expanding. Do not mark M0 complete from this smoke pilot.
+
+## Implementation status — phase 2 (v0.2.0)
+
+REL-006–009 and REL-012–013: IN PROGRESS with trainable lightweight image model, verified binary NPZ local adapter, validation-only temperature calibration, fixed confidence thresholds, paired clean/3×severity distortion panel, tie-aware risk-coverage and paired image-level bootstrap Brier delta. REL-004/005 prior synthetic metrics remain byte-identical. Local tests 10/10, wheel and local NPZ fixture path passed. Actual public MedMNIST-C data and method definitions not reproduced; custom perturbations are explicitly labeled. REL-002, REL-010/011, REL-014–018 and actual multicenter/monitoring study remain OPEN.
+
+**Measured phase-2 evidence:** 20 aggregate, 1,600 case-condition predictions on 80 toy test images; clean synthetic AUROC 1.0, severe contrast condition accepted all and misclassified half under the locked confidence rule, for both raw and calibrated scores. [Metrics](examples/phase2/metrics.csv), [calibration](examples/phase2/calibration.json), [provenance](examples/phase2/run.json). Model parameter digest matches XAI toy run. This is a controlled demonstration, not performance on medical images. Next: audit official dataset and MedMNIST-C definitions and grouping, run real image benchmark with repeated seeds and paired uncertainty, then site shift and delayed-label reliability. M0/M1 incomplete.
+
 
 ## Active implementation cycle — 2026-12-29
 

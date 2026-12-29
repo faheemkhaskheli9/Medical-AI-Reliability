@@ -1,6 +1,6 @@
 # Medical AI Reliability
 
-**Status:** Basic CPU synthetic reliability pilot implemented and executed; medical-image and external-site validation pending.
+**Status:** Version 0.2.0: synthetic tabular and paired image-corruption pilots executed; real medical image and external-site validation remain pending.
 
 ## Quickstart: implemented synthetic pilot (v0.1.0)
 
@@ -16,7 +16,24 @@ rel run synthetic --profile toy --config configs/synthetic_toy.json --output run
 
 The output directory must be new; choose another path for repeat runs. It contains a run manifest, case-level CSV and metric summary. See [measured synthetic example](examples/pilot/README.md), [metrics](examples/pilot/metrics.csv) and [provenance](examples/pilot/run.json). Seven synthetic shift conditions, raw and calibrated results (14 aggregate and 4,200 prediction rows). Clean synthetic AUROC 0.844; Brier 0.169 raw versus 0.163 calibrated. Output-null prediction metrics are identical. This is a controlled simulation with intentionally scaled logits.
 
-Local source tests, wheel build and installed CLI reproduction passed on Python 3.12; Ruff and hosted CI are configured but were not executed locally. Synthetic pilot only, not patient care or a claim of research novelty. The [backlog](BACKLOG.md) tracks incomplete scope.
+Local source tests, wheel build and installed CLI reproduction passed on Python 3.12; Ruff was unavailable locally; the v0.1.0 hosted CI completed successfully. Synthetic pilot only, not patient care or a claim of research novelty. The [backlog](BACKLOG.md) tracks incomplete scope.
+
+## Phase 2: image-based reliability
+
+```bash
+python -m pip install -c requirements-lock.txt -e .
+rel run image --profile toy --output runs/image-reliability
+```
+Trains a small NumPy CNN on synthetic images using the same deterministic data/model contract as Explainable-Medical-AI. Validation-only temperature calibration and confidence thresholds are frozen before test. Compares clean images with 3 severity levels each of noise, blur and contrast (custom distortions, **not a MedMNIST-C reproduction**). Reports discrimination, calibration, fixed decision thresholds, selective prediction, risk-coverage, and paired image-level bootstrap intervals for Brier-score change. [Measured toy outputs](examples/phase2/metrics.csv) include 20 aggregate rows and 1,600 prediction records. The deliberately easy shape classification task yields high clean accuracy; at severe contrast degradation all samples can be accepted despite 50% error. This illustrates why calibration/abstention must be tested under shift, not a clinical result. Bootstrap intervals are image-level and do not account for unavailable patient groups.
+
+### Optional verified local dataset
+
+Use the [official MedMNIST source](https://github.com/MedMNIST/MedMNIST) and [official release](https://doi.org/10.5281/zenodo.10519652) after checking subset terms and original source. A binary grayscale 28×28 subset such as PneumoniaMNIST can be evaluated locally without new dependencies. Verify file provenance and compute SHA256 before running.
+```bash
+rel run image --profile toy --dataset data/pneumoniamnist.npz --sha256 YOUR_VERIFIED_SHA256 --confirm-data-terms --output runs/local-image
+```
+The verified local loader checks format, binary labels, digests and exact cross-split duplicates. Patient-level group boundaries are not established by these checks. It has been exercised using a synthetic NPZ fixture, not actual medical data. No images or model checkpoints are committed; calibrator, risk-coverage tables and checkpoints are local run artifacts. Existing [MedMNIST-C code](https://github.com/francescodisalvo05/medmnistc-api) needs its own version, terms, and definition audit before claiming benchmark compatibility.
+
 
 ## Mission
 Build a research testbed for measuring and managing failures of medical AI as data, populations, acquisition or model versions change. Study discrimination, calibration, uncertainty, out-of-distribution detection, selective prediction, drift monitoring and reproducible release evaluation. The primary deliverable is a transparent reliability benchmark with measured limitations rather than a claim that a model is safe.
