@@ -34,14 +34,15 @@ def paired_brier_delta(y, clean, shifted, seed=41, repeats=250):
     return float(d.mean()), float(np.percentile(draws, 2.5)), float(np.percentile(draws, 97.5))
 
 
-def run_image(output, path=None, sha256=None, terms_confirmed=False, seed=41):
+def run_image(output, path=None, sha256=None, terms_confirmed=False, seed=41, *, data_seed=None):
     from scipy.special import expit
 
     start = perf_counter()
+    data_seed = seed if data_seed is None else data_seed
     if path:
         splits, digest = load_binary_npz(path, sha256 or "", terms_confirmed=terms_confirmed)
     else:
-        splits, digest = toy_splits(seed), None
+        splits, digest = toy_splits(data_seed), None
     train, val, test = splits["train"], splits["val"], splits["test"]
     model = TinyCNN.initialize(seed).fit(train.images, train.labels, seed=seed)
     val_logits = model.logits(val.images)
@@ -50,7 +51,7 @@ def run_image(output, path=None, sha256=None, terms_confirmed=False, seed=41):
     for method, p in [("raw", expit(val_logits)), ("calibrated", scaler.predict(val_logits))]:
         thresholds[method] = float(np.quantile(np.maximum(p, 1-p), .2))
     config = {"experiment": "image_corruption_pilot", "data_sha256": digest,
-              "model_contract": "tiny-cnn-v1", "seed": seed, "epochs": 12,
+              "model_contract": "tiny-cnn-v1", "seed": seed, "data_seed": data_seed, "epochs": 12,
               "severities": [1, 2, 3], "corruptions": ["noise", "blur", "contrast"],
               "target_validation_coverage": .8, "bootstrap_repeats": 250,
               "grouping": "synthetic" if not path else "unknown"}
@@ -65,7 +66,7 @@ def run_image(output, path=None, sha256=None, terms_confirmed=False, seed=41):
     conditions = [("clean", 0, test.images)]
     for kind in config["corruptions"]:
         for severity in config["severities"]:
-            conditions.append((kind, severity, corrupt(test.images, kind, severity, seed + 8)))
+            conditions.append((kind, severity, corrupt(test.images, kind, severity, data_seed + 8)))
     rows, cases, bins, curves = [], [], [], []
     for kind, severity, x in conditions:
         hashes[f"{kind}-{severity}"] = array_hash(x)

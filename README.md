@@ -91,3 +91,7 @@ Candidate stack: Python, numpy/pandas/scipy, scikit-learn, PyTorch, torchvision,
 A synthetic test run and low-compute image benchmark must complete; frozen split and test leakage checks must pass; baseline calibration and shifted evaluation artifacts must be regenerated from configuration. Report at least three severity levels, at least three seeds for training-dependent comparisons when feasible, uncertainty intervals, negative results and failure slices. No real-world clinical deployment, regulatory compliance or safety certification is implied.
 
 Read [research protocol](RESEARCH_PROTOCOL.md) for experiment detail, data and sources; [backlog](BACKLOG.md) is the implementation order.
+
+### Fixed-data repeatability study
+
+Run `rel run repeat --output runs/repeat` for three training seeds and fixed synthetic data. See [phase 3 plan](experiments/phase3.md) and [measured results](examples/phase3/README.md). Seed SD is descriptive, not a patient-level confidence interval.

@@ -1,0 +1,56 @@
+{
+  "status": "completed_synthetic_repeatability_pilot",
+  "clinical_validation": false,
+  "training_seeds": [
+    41,
+    42,
+    43
+  ],
+  "data_seed": 41,
+  "input_hashes": {
+    "train-images": "e636ae9b68dffe181faf3506c034020e25cc12d2288647fb9c3cf9db7297ed0a",
+    "val-images": "d43f06a58cb75df63cb9ec052ef6e9d55f613bb60ed349531814a5b00b0a18f5",
+    "test-images": "1791abfa27485028c4435416bcadb02bbe91638fa487aa447a482e5be291d4f6",
+    "train-labels": "243cce6e2b9e4a8f95bfe4461b132a5fca851cb0e93a81e23c6982e56d05d9d2",
+    "val-labels": "dfee48a6883334ce58d3483ea8e9fd92140e9896a44c25b3c8b5eb3b68d879c9",
+    "test-labels": "3a677e409b5f3bb667925dcddcf0b430cb098ae446eb6b42d9e1718851b9f799",
+    "clean-0": "1791abfa27485028c4435416bcadb02bbe91638fa487aa447a482e5be291d4f6",
+    "noise-1": "1365e88de1636abaf96ff4efdbafa23c1a6505cf34913cc5b84dc02af82d268f",
+    "noise-2": "9d766dfb5f69cb4b7bd6be75027d7460d8849ece70664d8d899b0f96bd66e75a",
+    "noise-3": "1f9c393f52d118cb5edda910d01610091ddc3fb16339b5982f58059f4e8c1be5",
+    "blur-1": "eca621058251dcee8437caeda9513232aac1ee891152d3e87e72b51a4a8bbc72",
+    "blur-2": "a32334c12a1665d12178136dfb3844291e9bbb0afa83b1a97da64aceb50f0934",
+    "blur-3": "7147f44bcf726426e17e960474074261b75a7695fc7f309d8859fb6dd44d30d8",
+    "contrast-1": "33a7484b46a5eb77228e50a418ec574b28599f2769add92044883794c337a8e4",
+    "contrast-2": "3815af0abaadbc752cdd6837021ad59464db6031d4a2361e3c0d8215bab8bb60",
+    "contrast-3": "53ba3383f5e8f34e6a59f8e11a0a03c965481589d2396540189fc66b1dedc52b"
+  },
+  "child_manifest_sha256": {
+    "41": "ebc43b6541c2328d5304a5c0edf86316c3966edfe876810023c190d536d49946",
+    "42": "bc95f40f5743ab2ffbbef2c75eda4d9f33106e229245873164dcc84c42ba35fa",
+    "43": "d40e15f15707c63de340cbbe1be79e0570fe4d2f168054205fd04c99ae83fe60"
+  },
+  "group_keys": [
+    "corruption",
+    "severity",
+    "method"
+  ],
+  "metric_keys": [
+    "brier",
+    "nll",
+    "ece",
+    "coverage",
+    "accepted_error",
+    "aurc"
+  ],
+  "comparator": [
+    2,
+    "raw"
+  ],
+  "summary_rows": 180,
+  "limitations": [
+    "Fixed synthetic cases across seeds; SD is not a population CI.",
+    "Contrasts are condition-matched within each seed.",
+    "No clinical dataset or external validation."
+  ]
+}

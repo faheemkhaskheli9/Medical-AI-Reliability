@@ -20,6 +20,12 @@ REL-006–009 and REL-012–013: IN PROGRESS with trainable lightweight image mo
 **Measured phase-2 evidence:** 20 aggregate, 1,600 case-condition predictions on 80 toy test images; clean synthetic AUROC 1.0, severe contrast condition accepted all and misclassified half under the locked confidence rule, for both raw and calibrated scores. [Metrics](examples/phase2/metrics.csv), [calibration](examples/phase2/calibration.json), [provenance](examples/phase2/run.json). Model parameter digest matches XAI toy run. This is a controlled demonstration, not performance on medical images. Next: audit official dataset and MedMNIST-C definitions and grouping, run real image benchmark with repeated seeds and paired uncertainty, then site shift and delayed-label reliability. M0/M1 incomplete.
 
 
+## Implementation status — phase 3 (2026-12-29)
+
+REL-006–009, REL-012–013: IN PROGRESS. Three fixed-data training-seed repetitions implemented and executed. Fixed input hashes verified; condition-matched contrasts, per-seed metrics, descriptive mean/sample SD/range/valid counts, child manifests and regression tests available. [Plan and adversarial review](experiments/phase3.md); [actual results](examples/phase3/README.md). 60 seed-level and 180 descriptive/contrast metric rows; under severe contrast degradation, calibration still accepted 100% with 50% accepted-error across all three seeds. Calibration is not a shift safety guarantee.
+
+Local tests: 12 passed. Hosted CI repeat smoke configured; remote status pending. Next: audit dataset terms/grouping and official MedMNIST-C corruptions; add delayed-label monitoring and independent site/task-null controls. M0/M1 remain incomplete.
+
 ## Active implementation cycle — 2026-12-29
 
 **Focus:** R01–R03, a reproducible clean/shifted calibration pilot; this is the third two-week block (weeks 5–6) of a six-week portfolio cycle across the three medical research repositories, approximately 40 focused hours (4 hours/day, 5 days/week). Estimates are conditional on public data access and local compute. Task statuses are tracked below; no experiment is complete until verified.

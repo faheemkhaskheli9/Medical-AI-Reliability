@@ -1,0 +1,68 @@
+{
+  "status": "completed_synthetic_pilot",
+  "clinical_validation": false,
+  "config": {
+    "experiment": "image_corruption_pilot",
+    "data_sha256": null,
+    "model_contract": "tiny-cnn-v1",
+    "seed": 41,
+    "data_seed": 41,
+    "epochs": 12,
+    "severities": [
+      1,
+      2,
+      3
+    ],
+    "corruptions": [
+      "noise",
+      "blur",
+      "contrast"
+    ],
+    "target_validation_coverage": 0.8,
+    "bootstrap_repeats": 250,
+    "grouping": "synthetic",
+    "model_parameter_sha256": "89ae93e075681102ad5f2bf800419b5bfb32adedc842493bc382bf7bce21393c",
+    "split_sizes": {
+      "train": 256,
+      "val": 80,
+      "test": 80
+    }
+  },
+  "config_sha256": "de2ac1c556837a722d635075f5d3fe50db2bbe4b97c34b318872fbc502190bdd",
+  "input_hashes": {
+    "train-images": "e636ae9b68dffe181faf3506c034020e25cc12d2288647fb9c3cf9db7297ed0a",
+    "val-images": "d43f06a58cb75df63cb9ec052ef6e9d55f613bb60ed349531814a5b00b0a18f5",
+    "test-images": "1791abfa27485028c4435416bcadb02bbe91638fa487aa447a482e5be291d4f6",
+    "train-labels": "243cce6e2b9e4a8f95bfe4461b132a5fca851cb0e93a81e23c6982e56d05d9d2",
+    "val-labels": "dfee48a6883334ce58d3483ea8e9fd92140e9896a44c25b3c8b5eb3b68d879c9",
+    "test-labels": "3a677e409b5f3bb667925dcddcf0b430cb098ae446eb6b42d9e1718851b9f799",
+    "clean-0": "1791abfa27485028c4435416bcadb02bbe91638fa487aa447a482e5be291d4f6",
+    "noise-1": "1365e88de1636abaf96ff4efdbafa23c1a6505cf34913cc5b84dc02af82d268f",
+    "noise-2": "9d766dfb5f69cb4b7bd6be75027d7460d8849ece70664d8d899b0f96bd66e75a",
+    "noise-3": "1f9c393f52d118cb5edda910d01610091ddc3fb16339b5982f58059f4e8c1be5",
+    "blur-1": "eca621058251dcee8437caeda9513232aac1ee891152d3e87e72b51a4a8bbc72",
+    "blur-2": "a32334c12a1665d12178136dfb3844291e9bbb0afa83b1a97da64aceb50f0934",
+    "blur-3": "7147f44bcf726426e17e960474074261b75a7695fc7f309d8859fb6dd44d30d8",
+    "contrast-1": "33a7484b46a5eb77228e50a418ec574b28599f2769add92044883794c337a8e4",
+    "contrast-2": "3815af0abaadbc752cdd6837021ad59464db6031d4a2361e3c0d8215bab8bb60",
+    "contrast-3": "53ba3383f5e8f34e6a59f8e11a0a03c965481589d2396540189fc66b1dedc52b"
+  },
+  "git_commit": "b95fb0f5e1196cfbc33d4722fcd4da4d21f31a36",
+  "source_sha256": "8c08cf78d1604c8f1c403eed867db79a172d57c7419e513b4175aeb0c68899f7",
+  "python": "3.12.16",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "dependencies": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0"
+  },
+  "duration_seconds": 4.6935354729998835,
+  "limitations": [
+    "Custom controlled corruptions, not MedMNIST-C reproduction.",
+    "Single training seed, image-level paired bootstrap; patient or site grouping unavailable.",
+    "Temperature fitted only on clean validation logits; confidence thresholds transported unchanged.",
+    "Synthetic shapes only; no medical dataset accessed."
+  ],
+  "metric_rows": 20,
+  "case_rows": 1600
+}
