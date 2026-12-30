@@ -95,3 +95,7 @@ Read [research protocol](RESEARCH_PROTOCOL.md) for experiment detail, data and s
 ### Fixed-data repeatability study
 
 Run `rel run repeat --output runs/repeat` for three training seeds and fixed synthetic data. See [phase 3 plan](experiments/phase3.md) and [measured results](examples/phase3/README.md). Seed SD is descriptive, not a patient-level confidence interval.
+
+### Public dataset acquisition
+
+See [Phase 4 dataset workflow](experiments/phase4.md) for official sources, checksums, commands and limitations.

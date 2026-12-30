@@ -26,6 +26,10 @@ REL-006–009, REL-012–013: IN PROGRESS. Three fixed-data training-seed repeti
 
 Local tests: 12 passed. Hosted CI repeat smoke configured; remote status pending. Next: audit dataset terms/grouping and official MedMNIST-C corruptions; add delayed-label monitoring and independent site/task-null controls. M0/M1 remain incomplete.
 
+## Implementation status — phase 4 acquisition (2026-12-30)
+
+REL-006–009: IN PROGRESS. Pinned public dataset acquisition, checksum gate, local verification/import and offline fixture tests implemented. [Plan, sources, commands and limitations](experiments/phase4.md). Tests: 14 passed. Real downloads/training not completed; patient-level grouping and clinical validation remain open. Next: acquire verified real files and execute held-out baseline, then advance model/benchmark methods after inspection.
+
 ## Active implementation cycle — 2026-12-29
 
 **Focus:** R01–R03, a reproducible clean/shifted calibration pilot; this is the third two-week block (weeks 5–6) of a six-week portfolio cycle across the three medical research repositories, approximately 40 focused hours (4 hours/day, 5 days/week). Estimates are conditional on public data access and local compute. Task statuses are tracked below; no experiment is complete until verified.
