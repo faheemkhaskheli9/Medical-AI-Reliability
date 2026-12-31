@@ -88,3 +88,65 @@ def aurc(curve):
         area += (coverage - previous) * risk
         previous = coverage
     return float(area)
+
+
+def _validate_score(y, p, score):
+    y, p = validate(y, p)
+    s = np.asarray(score, dtype=float)
+    if s.shape != y.shape or not np.isfinite(s).all():
+        raise ValueError("finite selection score matching labels required")
+    return y, p, s
+
+
+def selective_by_score(y, p, score, score_threshold, decision_threshold=.5):
+    """Fixed-threshold selective prediction where higher score means higher certainty."""
+    y, p, s = _validate_score(y, p, score)
+    if not 0 <= decision_threshold <= 1 or not np.isfinite(score_threshold):
+        raise ValueError("invalid thresholds")
+    accepted = s >= float(score_threshold)
+    errors = (p >= decision_threshold) != y
+    return {"coverage": float(accepted.mean()), "accepted_n": int(accepted.sum()),
+            "accepted_error": float(errors[accepted].mean()) if accepted.any() else None}
+
+
+def risk_coverage_by_score(y, p, score, decision_threshold=.5):
+    """Tie-aware risk-coverage curve ordered by descending certainty score."""
+    y, p, s = _validate_score(y, p, score)
+    if not 0 <= decision_threshold <= 1:
+        raise ValueError("invalid decision threshold")
+    errors = (p >= decision_threshold) != y
+    order = np.argsort(-s, kind="stable")
+    s_ord, err = s[order], errors[order]
+    ends = np.r_[np.flatnonzero(s_ord[:-1] != s_ord[1:]), len(y) - 1]
+    return [{"coverage": float((i + 1) / len(y)), "risk": float(err[:i + 1].mean()),
+             "threshold": float(s_ord[i]), "accepted_n": int(i + 1)} for i in ends]
+
+
+def matched_coverage_risk(y, p, score, target_coverage, decision_threshold=.5):
+    """Retrospective matched-coverage risk at the smallest tie-aware coverage >= target."""
+    if not 0 < target_coverage <= 1:
+        raise ValueError("target_coverage must be in (0, 1]")
+    curve = risk_coverage_by_score(y, p, score, decision_threshold=decision_threshold)
+    point = next(row for row in curve if row["coverage"] >= target_coverage - 1e-12)
+    return {
+        "target_coverage": float(target_coverage),
+        "matched_coverage": point["coverage"],
+        "matched_accepted_n": point["accepted_n"],
+        "matched_accepted_error": point["risk"],
+        "matched_threshold": point["threshold"],
+    }
+
+
+def group_selective_metrics(y, p, score, score_threshold, groups, decision_threshold=.5):
+    """Abstention summary stratified by available group labels."""
+    y, p, s = _validate_score(y, p, score)
+    g = np.asarray(groups)
+    if g.shape != y.shape:
+        raise ValueError("groups must match labels length")
+    rows = []
+    for label in sorted(set(g.tolist()), key=str):
+        mask = g == label
+        stats = selective_by_score(y[mask], p[mask], s[mask], score_threshold, decision_threshold)
+        rows.append({"group": str(label), "n": int(mask.sum()), **stats})
+    return rows
+

@@ -30,6 +30,10 @@ Local tests: 12 passed. Hosted CI repeat smoke configured; remote status pending
 
 REL-006–009: IN PROGRESS. Pinned public dataset acquisition, checksum gate, local verification/import and offline fixture tests implemented. [Plan, sources, commands and limitations](experiments/phase4.md). Tests: 14 passed. Real downloads/training not completed; patient-level grouping and clinical validation remain open. Next: acquire verified real files and execute held-out baseline, then advance model/benchmark methods after inspection.
 
+## Implementation status — phase 5 uncertainty & MedMNIST-C adapter (2026-12-31)
+
+REL-012, REL-013, and MedMNIST-C archive adapter: IN PROGRESS. Implemented `medmnistc.py` (verified local Zenodo zip adapter with 5-severity parsing, label alignment, traversal protection, and exact area-average downsampling), `uncertainty.py` (single-model, deterministic feature MC dropout, and deep ensemble adapters with entropy/MI/std decomposition), score-based tie-aware matched-coverage and group abstention metrics in `metrics.py`, and `rel run selective` (`selective_experiment.py`). Tests: 21 passed; ruff clean. [Plan, commands and measured toy results](experiments/phase5_selective.md). On the synthetic toy benchmark, MC dropout (`neg_member_std`) improves matched-80% error under severe noise (`0.203` vs `0.250`), while neither MC dropout nor a 5-member ensemble fixes the contrast-shift collapse and per-member temperature scaling saturates shifted scores into ties. Real MedMNIST-C archive execution, WILDS Camelyon17 (REL-010/011), OOD (REL-014), and monitoring (REL-015–017) remain OPEN.
+
 ## Active implementation cycle — 2026-12-29
 
 **Focus:** R01–R03, a reproducible clean/shifted calibration pilot; this is the third two-week block (weeks 5–6) of a six-week portfolio cycle across the three medical research repositories, approximately 40 focused hours (4 hours/day, 5 days/week). Estimates are conditional on public data access and local compute. Task statuses are tracked below; no experiment is complete until verified.

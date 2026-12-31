@@ -3,23 +3,56 @@ import json
 from pathlib import Path
 
 from .experiment import DEFAULT_CONFIG, run
-from .repeated import run_repeated
 from .image_experiment import run_image
+from .repeated import run_repeated
+from .selective_experiment import run_selective
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Synthetic reliability benchmark")
     parser.add_argument("command", choices=["run"])
-    parser.add_argument("experiment", choices=["synthetic", "image", "repeat"])
+    parser.add_argument("experiment", choices=["synthetic", "image", "repeat", "selective"])
     parser.add_argument("--profile", choices=["toy"], default="toy")
     parser.add_argument("--config", type=Path)
     parser.add_argument("--output", type=Path, default=Path("runs/rel-toy"))
     parser.add_argument("--dataset", type=Path, help="Verified local 28x28 binary NPZ")
     parser.add_argument("--sha256", help="Expected SHA256 of the local dataset")
     parser.add_argument("--confirm-data-terms", action="store_true")
+    parser.add_argument("--medmnistc", type=Path, help="Verified local MedMNIST-C zip archive")
+    parser.add_argument("--medmnistc-sha256", help="Expected SHA256 of the MedMNIST-C zip archive")
+    parser.add_argument("--ensemble-size", type=int, default=5)
+    parser.add_argument("--mc-passes", type=int, default=16)
+    parser.add_argument("--target-coverage", type=float, default=0.8)
     parser.add_argument("--seeds", nargs="+", type=int)
     parser.add_argument("--data-seed", type=int)
     args = parser.parse_args(argv)
+    if args.experiment == "selective":
+        if args.config or args.seeds is not None:
+            parser.error("selective does not accept --config or --seeds")
+        if args.dataset and (not args.sha256 or not args.confirm_data_terms):
+            parser.error("local data requires --sha256 and --confirm-data-terms")
+        if not args.dataset and (args.sha256 or args.confirm_data_terms):
+            parser.error("--sha256 and --confirm-data-terms require --dataset")
+        if args.medmnistc and (not args.dataset or not args.medmnistc_sha256):
+            parser.error("--medmnistc requires --dataset and --medmnistc-sha256")
+        if args.medmnistc_sha256 and not args.medmnistc:
+            parser.error("--medmnistc-sha256 requires --medmnistc")
+        run_selective(
+            args.output,
+            args.dataset,
+            args.sha256,
+            args.confirm_data_terms,
+            medmnistc_path=args.medmnistc,
+            medmnistc_sha256=args.medmnistc_sha256,
+            data_seed=args.data_seed,
+            ensemble_size=args.ensemble_size,
+            mc_passes=args.mc_passes,
+            target_coverage=args.target_coverage,
+        )
+        print(f"Selective uncertainty artifacts: {args.output}")
+        return
+    if args.medmnistc or args.medmnistc_sha256:
+        parser.error("--medmnistc arguments are only for selective")
     if args.experiment == "repeat":
         if args.config:
             parser.error("repeat does not accept tabular config")
