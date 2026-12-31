@@ -99,3 +99,8 @@ Run `rel run repeat --output runs/repeat` for three training seeds and fixed syn
 ### Public dataset acquisition
 
 See [Phase 4 dataset workflow](experiments/phase4.md) for official sources, checksums, commands and limitations.
+
+### Uncertainty adapters and MedMNIST-C selective prediction (R05)
+
+Run `rel run selective --output runs/selective-toy` to compare single-model confidence/entropy, deterministic test-time MC dropout, and a 5-member ensemble under both validation-locked thresholds and tie-aware matched coverage. To evaluate an official verified local MedMNIST-C archive (without mixing custom corruptions), pass `--dataset`, `--sha256`, `--confirm-data-terms`, `--medmnistc`, and `--medmnistc-sha256`. See [Phase 5 plan and measured toy results](experiments/phase5_selective.md).
+

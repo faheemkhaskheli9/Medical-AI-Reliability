@@ -89,7 +89,10 @@ SOURCES.update({
 
 def inspect_dataset(name, path, metadata):
     if name.endswith("-c"):
-        return {"status": "archive_verified_only", "benchmark_adapter": "pending"}
+        from .medmnistc import inspect_medmnistc_zip
+
+        info = inspect_medmnistc_zip(path, metadata["sha256"], terms_confirmed=True)
+        return {"status": "verified_medmnistc_archive", **info}
     splits, _ = load_binary_npz(path, metadata["sha256"], terms_confirmed=True)
     counts = tuple(len(splits[role].labels) for role in ("train", "val", "test"))
     if counts != EXPECTED[name]:
