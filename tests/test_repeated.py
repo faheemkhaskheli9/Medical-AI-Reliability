@@ -46,3 +46,32 @@ class RepeatabilityTest(unittest.TestCase):
 
             with self.assertRaisesRegex(ValueError, "input hashes changed"):
                 run_repeated(Path(tmp) / "changed", changed, seeds=(1, 2), **kwargs)
+
+    def test_local_npz_repeat_cli(self):
+        import numpy as np
+
+        from medical_reliability.cli import main
+        from medical_reliability.image_data import file_hash, toy_splits
+
+        toy = toy_splits(7)
+        arrays = {}
+        for role, split in toy.items():
+            arrays[role + "_images"] = (split.images[:12] * 255).astype(np.uint8)
+            arrays[role + "_labels"] = split.labels[:12, None]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            npz = root / "binary.npz"
+            np.savez(npz, **arrays)
+            digest = file_hash(npz)
+            with self.assertRaises(SystemExit):
+                main(["run", "repeat", "--dataset", str(npz), "--output", str(root / "bad")])
+            out = root / "local-repeat"
+            main(["run", "repeat", "--dataset", str(npz), "--sha256", digest,
+                  "--confirm-data-terms", "--seeds", "41", "42", "--output", str(out)])
+            meta = json.loads((out / "repeat.json").read_text())
+            self.assertEqual(meta["status"], "completed_local_repeatability_pilot")
+            self.assertEqual(meta["training_seeds"], [41, 42])
+            self.assertFalse(meta["clinical_validation"])
+            self.assertTrue((out / "summary.csv").exists())
+            self.assertTrue((out / "seed_metrics.csv").exists())
+
