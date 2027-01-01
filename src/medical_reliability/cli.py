@@ -4,6 +4,8 @@ from pathlib import Path
 
 from .experiment import DEFAULT_CONFIG, run
 from .image_experiment import run_image
+from .monitoring import run_monitoring
+from .release import run_release_suite
 from .repeated import run_repeated
 from .selective_experiment import run_selective
 
@@ -11,7 +13,7 @@ from .selective_experiment import run_selective
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Synthetic reliability benchmark")
     parser.add_argument("command", choices=["run"])
-    parser.add_argument("experiment", choices=["synthetic", "image", "repeat", "selective"])
+    parser.add_argument("experiment", choices=["synthetic", "image", "repeat", "selective", "monitor", "release"])
     parser.add_argument("--profile", choices=["toy"], default="toy")
     parser.add_argument("--config", type=Path)
     parser.add_argument("--output", type=Path, default=Path("runs/rel-toy"))
@@ -23,9 +25,20 @@ def main(argv=None):
     parser.add_argument("--ensemble-size", type=int, default=5)
     parser.add_argument("--mc-passes", type=int, default=16)
     parser.add_argument("--target-coverage", type=float, default=0.8)
+    parser.add_argument("--label-delay", type=int, default=3)
     parser.add_argument("--seeds", nargs="+", type=int)
     parser.add_argument("--data-seed", type=int)
     args = parser.parse_args(argv)
+    if args.experiment in ("monitor", "release"):
+        if args.config or args.dataset or args.sha256 or args.confirm_data_terms or args.medmnistc or args.medmnistc_sha256 or args.seeds is not None or args.data_seed is not None:
+            parser.error(f"{args.experiment} does not accept dataset, config, or seed-list overrides")
+        if args.experiment == "monitor":
+            run_monitoring(args.output, label_delay=args.label_delay)
+            print(f"Monitoring replay artifacts: {args.output}")
+        else:
+            run_release_suite(args.output)
+            print(f"Release regression gate artifacts: {args.output}")
+        return
     if args.experiment == "selective":
         if args.config or args.seeds is not None:
             parser.error("selective does not accept --config or --seeds")
