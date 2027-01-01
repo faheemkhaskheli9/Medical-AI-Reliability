@@ -106,6 +106,7 @@ Run `rel run selective --output runs/selective-toy` to compare single-model conf
 
 ### Drift monitoring replay (R07) and release regression gate (REL-017)
 
-Run `rel run monitor --output runs/monitor-toy` for time-window drift monitoring with delayed labels (clean-dev-calibrated input KS, output score KS, and delayed Brier monitors), and `rel run release --output runs/release-toy` for the planted-regression candidate release gate (`pass` / `fail` / `inconclusive`, no auto-deployment). See [Phase 6 plan and measured results](experiments/phase6_monitoring_release.md).
+Run `rel run monitor --output runs/monitor-toy` for time-window drift monitoring with delayed labels (clean-dev-calibrated input KS, output score KS, and delayed Brier monitors), and `rel run release --output runs/release-toy` for the planted-regression candidate release gate (`pass` / `fail` / `inconclusive`, no auto-deployment). See [Phase 6 plan and measured results](experiments/phase6_monitoring_release.md) and [BENCHMARK_CARD.md](BENCHMARK_CARD.md).
+
 
 
