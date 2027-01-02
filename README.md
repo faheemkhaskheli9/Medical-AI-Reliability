@@ -1,6 +1,6 @@
 # Medical AI Reliability
 
-**Status:** Version 0.5.0: synthetic shift, selective prediction, multi-site ERM vs. Group DRO (`R04`), OOD vs. error detection (`R06`), delayed-label + ATC/DoC drift monitoring (`R07`), release-gate, synthetic clinical dialogue reliability (`REL-021/022`), prior-art contrast (`REL-002`), and offline viewer implemented; real medical image and external-site validation remain pending.
+**Status:** Version 0.6.0: synthetic shift, selective prediction, multi-site ERM vs. Group DRO (`R04`), OOD vs. error detection (`R06`), delayed-label + ATC/DoC drift monitoring (`R07`), split-conformal coverage pitfalls, release-gate, synthetic clinical dialogue reliability (`REL-021/022`), prior-art contrast (`REL-002`), and offline viewer implemented; real medical image and external-site validation remain pending.
 
 ## Quickstart: implemented synthetic pilot (v0.1.0)
 

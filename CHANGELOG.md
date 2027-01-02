@@ -3,6 +3,11 @@
 All notable changes to `medical-ai-reliability` are documented in this file.
 This repository is research software only and is not validated for clinical care.
 
+## [0.6.0] - 2027-01-02
+
+### Added
+- Split-conformal set coverage pitfalls benchmark (`rel run conformal`, `src/medical_reliability/conformal.py`) evaluating LAC conformal prediction sets across repeated calibration splits and 5 shift regimes, separating marginal coverage, class-conditional coverage gaps, and set cardinality (#15).
+
 ## [0.5.0] - 2027-01-02
 
 ### Added
