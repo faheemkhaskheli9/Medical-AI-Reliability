@@ -12,13 +12,14 @@ from .release import run_release_suite
 from .repeated import run_repeated
 from .selective_experiment import run_selective
 from .site_shift import run_site_shift
+from .subgroup import run_subgroup_benchmark
 from .viewer import render_viewer
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Synthetic reliability benchmark")
     parser.add_argument("command", choices=["run", "view"])
-    parser.add_argument("experiment", nargs="?", choices=["synthetic", "image", "repeat", "selective", "monitor", "release", "ood", "site", "dialogue", "conformal"])
+    parser.add_argument("experiment", nargs="?", choices=["synthetic", "image", "repeat", "selective", "monitor", "release", "ood", "site", "dialogue", "conformal", "subgroup"])
     parser.add_argument("--profile", choices=["toy"], default="toy")
     parser.add_argument("--config", type=Path)
     parser.add_argument("--output", type=Path, default=Path("runs/rel-toy"))
@@ -44,7 +45,13 @@ def main(argv=None):
     if args.runs:
         parser.error("--runs is only for view")
     if args.experiment is None:
-        parser.error("run requires an experiment (synthetic, image, repeat, selective, monitor, release, ood, site, dialogue, conformal)")
+        parser.error("run requires an experiment (synthetic, image, repeat, selective, monitor, release, ood, site, dialogue, conformal, subgroup)")
+    if args.experiment == "subgroup":
+        if args.config or args.dataset or args.sha256 or args.confirm_data_terms or args.medmnistc or args.medmnistc_sha256 or args.seeds is not None or args.data_seed is not None:
+            parser.error("subgroup only accepts --output")
+        run_subgroup_benchmark(args.output)
+        print(f"Subgroup calibration artifacts: {args.output}")
+        return
     if args.experiment == "conformal":
         if args.config or args.dataset or args.sha256 or args.confirm_data_terms or args.medmnistc or args.medmnistc_sha256 or args.seeds is not None or args.data_seed is not None:
             parser.error("conformal only accepts --output")

@@ -26,7 +26,8 @@ jobs:
       - run: rel run site --output runs/site-smoke
       - run: rel run dialogue --output runs/dialogue-smoke
       - run: rel run conformal --output runs/conformal-smoke
-      - run: rel view --runs runs/monitor-smoke runs/release-smoke runs/ood-smoke runs/site-smoke runs/dialogue-smoke runs/conformal-smoke --output runs/viewer.html
+      - run: rel run subgroup --output runs/subgroup-smoke
+      - run: rel view --runs runs/monitor-smoke runs/release-smoke runs/ood-smoke runs/site-smoke runs/dialogue-smoke runs/conformal-smoke runs/subgroup-smoke --output runs/viewer.html
       - name: Build wheel and verify installed CLI
         run: |
           python -m pip wheel --no-deps -w dist .
