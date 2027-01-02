@@ -3,6 +3,11 @@
 All notable changes to `medical-ai-reliability` are documented in this file.
 This repository is research software only and is not validated for clinical care.
 
+## [0.7.0] - 2027-01-02
+
+### Added
+- Subgroup calibration & minority-slice governance benchmark (`rel run subgroup`, `src/medical_reliability/subgroup_audit.py`) evaluating global vs. per-subgroup temperature calibration across majority, shifted-minority, and underpowered (`inconclusive`) slices with explicit worst-subgroup Brier/ECE/FPR/FNR gaps (#17).
+
 ## [0.6.0] - 2027-01-02
 
 ### Added
