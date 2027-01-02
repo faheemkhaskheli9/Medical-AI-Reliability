@@ -73,6 +73,53 @@ def _brier(y: np.ndarray, p: np.ndarray) -> float:
     return float(np.mean((p - y) ** 2))
 
 
+def _max_confidence(p: np.ndarray) -> np.ndarray:
+    arr = np.asarray(p, dtype=float)
+    return np.maximum(arr, 1.0 - arr)
+
+
+@dataclass(frozen=True)
+class ATCEstimator:
+    """Average Thresholded Confidence (Garg et al., ICLR 2022) fit on clean validation."""
+    threshold: float
+
+    @classmethod
+    def fit(cls, val_probs: np.ndarray, val_labels: np.ndarray) -> "ATCEstimator":
+        p = np.asarray(val_probs, dtype=float)
+        y = np.asarray(val_labels, dtype=int)
+        if p.ndim != 1 or p.shape != y.shape or not len(p):
+            raise ValueError("matching non-empty validation probabilities and labels required")
+        conf = _max_confidence(p)
+        val_err = float(np.mean((p >= 0.5) != y))
+        t = float(np.quantile(conf, np.clip(val_err, 0.0, 1.0)))
+        return cls(threshold=t)
+
+    def estimate_error(self, probs: np.ndarray) -> float:
+        conf = _max_confidence(probs)
+        return float(np.mean(conf < self.threshold))
+
+
+@dataclass(frozen=True)
+class DoCEstimator:
+    """Difference of Confidences (Guillory et al., ICCV 2021) fit on clean validation."""
+    val_error: float
+    val_mean_confidence: float
+
+    @classmethod
+    def fit(cls, val_probs: np.ndarray, val_labels: np.ndarray) -> "DoCEstimator":
+        p = np.asarray(val_probs, dtype=float)
+        y = np.asarray(val_labels, dtype=int)
+        if p.ndim != 1 or p.shape != y.shape or not len(p):
+            raise ValueError("matching non-empty validation probabilities and labels required")
+        val_err = float(np.mean((p >= 0.5) != y))
+        val_conf = float(np.mean(_max_confidence(p)))
+        return cls(val_error=val_err, val_mean_confidence=val_conf)
+
+    def estimate_error(self, probs: np.ndarray) -> float:
+        target_conf = float(np.mean(_max_confidence(probs)))
+        return float(np.clip(self.val_error + (self.val_mean_confidence - target_conf), 0.0, 1.0))
+
+
 def calibrate_monitors(
     ref_x: np.ndarray,
     ref_p: np.ndarray,
@@ -80,21 +127,33 @@ def calibrate_monitors(
     predict_fn,
     *,
     quantile: float = 0.95,
+    atc: ATCEstimator | None = None,
+    doc: DoCEstimator | None = None,
 ) -> dict[str, float]:
     """Fit monitor alert thresholds strictly on clean development windows."""
     if len(dev_windows) < 5 or not 0 < quantile <= 1:
         raise ValueError("need at least 5 clean development windows and quantile in (0, 1]")
     input_scores, output_scores, brier_scores = [], [], []
+    atc_scores, doc_scores = [], []
     for w in dev_windows:
         p = predict_fn(w.x)
         input_scores.append(_max_feature_ks(ref_x, w.x))
         output_scores.append(_score_ks(ref_p, p))
         brier_scores.append(_brier(w.y, p))
-    return {
+        if atc is not None:
+            atc_scores.append(atc.estimate_error(p))
+        if doc is not None:
+            doc_scores.append(doc.estimate_error(p))
+    thresholds = {
         "input_ks": float(np.quantile(input_scores, quantile)),
         "score_ks": float(np.quantile(output_scores, quantile)),
         "delayed_brier": float(np.quantile(brier_scores, quantile)),
     }
+    if atc is not None:
+        thresholds["atc_error"] = float(np.quantile(atc_scores, quantile))
+    if doc is not None:
+        thresholds["doc_error"] = float(np.quantile(doc_scores, quantile))
+    return thresholds
 
 
 def run_monitoring(
@@ -125,11 +184,13 @@ def run_monitoring(
         return scaler.predict(raw_logits(x))
 
     ref_p = predict_fn(val.x)
+    atc = ATCEstimator.fit(ref_p, val.y)
+    doc = DoCEstimator.fit(ref_p, val.y)
     dev_windows = [
         generate(window_size, seed + 50 + i, f"dev-w{i:02d}") for i in range(n_dev_windows)
     ]
     thresholds = calibrate_monitors(
-        val.x, ref_p, dev_windows, predict_fn, quantile=threshold_quantile
+        val.x, ref_p, dev_windows, predict_fn, quantile=threshold_quantile, atc=atc, doc=doc
     )
 
     scenarios = (
@@ -159,9 +220,10 @@ def run_monitoring(
             float(np.mean((probs_by_t[t] >= 0.5) != w.cohort.y)) for t, w in enumerate(stream)
         ]
 
-        for monitor in ("input_ks", "score_ks", "delayed_brier"):
+        for monitor in ("input_ks", "score_ks", "atc_error", "doc_error", "delayed_brier"):
             thresh = thresholds[monitor]
             alerts = []
+            est_abs_errors = []
             for t, w in enumerate(stream):
                 if monitor == "input_ks":
                     score = _max_feature_ks(val.x, w.cohort.x)
@@ -171,6 +233,16 @@ def run_monitoring(
                     score = _score_ks(ref_p, probs_by_t[t])
                     labels_used = False
                     alert = score > thresh
+                elif monitor == "atc_error":
+                    score = atc.estimate_error(probs_by_t[t])
+                    labels_used = False
+                    alert = score > thresh
+                    est_abs_errors.append(abs(score - errors_by_t[t]))
+                elif monitor == "doc_error":
+                    score = doc.estimate_error(probs_by_t[t])
+                    labels_used = False
+                    alert = score > thresh
+                    est_abs_errors.append(abs(score - errors_by_t[t]))
                 else:
                     obs_t = t - label_delay
                     if obs_t < 0:
@@ -240,6 +312,7 @@ def run_monitoring(
                 "detection_delay": delay,
                 "harmful_high_brier_windows": len(harmful_high_brier),
                 "missed_harmful_windows": missed_harm,
+                "est_error_mae": float(np.mean(est_abs_errors)) if est_abs_errors else None,
             })
 
     config = {
@@ -252,11 +325,14 @@ def run_monitoring(
         "label_delay": label_delay,
         "threshold_quantile": threshold_quantile,
         "monitor_thresholds": thresholds,
+        "atc_threshold": atc.threshold,
+        "doc_val_error": doc.val_error,
+        "doc_val_mean_confidence": doc.val_mean_confidence,
     }
     limitations = [
         "Synthetic time-window replay with known shift timestamps; not clinical deployment logs.",
         "Monitor thresholds are calibrated strictly on clean development windows, never tuned on replay.",
-        "Input KS drift cannot detect pure conditional P(Y|X) shifts and false-alarms on unused-feature shifts.",
+        "Input KS drift and label-free estimators (ATC, DoC) cannot reliably detect pure conditional P(Y|X) shifts.",
         "Delayed-label monitoring incurs detection delay equal to at least label_delay windows.",
     ]
     write_run(output, config, rows, cases, hashes, perf_counter() - t0, limitations, synthetic=True)
