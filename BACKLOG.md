@@ -42,6 +42,10 @@ REL-015, REL-016, REL-017, and REL-018: IN PROGRESS. Implemented `monitoring.py`
 
 REL-014: IN PROGRESS. Implemented `ood.py` (`rel run ood`: `neg_confidence`, `predictive_entropy`, `neg_energy`, and train-fitted penultimate-feature `mahalanobis` evaluated separately on OOD detection vs. individual error detection with AUROC, AUPRC, and exact tie-aware FPR@95%TPR) and added `PlattScaler` and `IsotonicCalibrator` to `calibration.py`. Tests: 27 passed; ruff clean. [Plan and measured results](experiments/phase7_ood_calibration.md). On the synthetic benchmark, penultimate `mahalanobis` detects every shift and far-OOD condition cleanly (`AUROC=1.000, FPR95=0.000`) where logit-based detectors fail (`AUROC 0.000–0.250`), while separately showing OOD detection ≠ error detection (`blur_3` has 0 errors; `contrast_3` error AUROC is `0.667`). Real MedMNIST-C execution, WILDS Camelyon17 (REL-010/011), and REL-002 remain OPEN.
 
+## Implementation status — phase 8 viewer, v0.3.0 release & REL-002 prior-art gate (2027-01-02)
+
+REL-002: DONE for the `v0.3.0` synthetic/local suite (external-site and label-free comparator cross-checks remain conditional). Added zero-dependency offline HTML research viewer (`rel view`, `viewer.py`, 29 tests passing), published [CHANGELOG.md](CHANGELOG.md) and `v0.3.0` release with CI wheel-build + installed-CLI verification, added the full-method prior-art contrast table to [LITERATURE_REVIEW.md](LITERATURE_REVIEW.md), and updated [BENCHMARK_CARD.md](BENCHMARK_CARD.md) to `v0.3.0`. Real MedMNIST-C archive execution (`--local-file`), WILDS Camelyon17 multi-site shift (`REL-010`–`011`), and approved P2 clinical/dialogue studies remain OPEN.
+
 ## Active implementation cycle — 2026-12-29
 
 **Focus:** R01–R03, a reproducible clean/shifted calibration pilot; this is the third two-week block (weeks 5–6) of a six-week portfolio cycle across the three medical research repositories, approximately 40 focused hours (4 hours/day, 5 days/week). Estimates are conditional on public data access and local compute. Task statuses are tracked below; no experiment is complete until verified.
