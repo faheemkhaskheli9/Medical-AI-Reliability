@@ -8,6 +8,7 @@ from .experiment import DEFAULT_CONFIG, run
 from .image_experiment import run_image
 from .monitoring import run_monitoring
 from .ood import run_ood
+from .recalibration import run_recalibration_audit
 from .release import run_release_suite
 from .repeated import run_repeated
 from .selective_experiment import run_selective
@@ -19,7 +20,7 @@ from .viewer import render_viewer
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Synthetic reliability benchmark")
     parser.add_argument("command", choices=["run", "view"])
-    parser.add_argument("experiment", nargs="?", choices=["synthetic", "image", "repeat", "selective", "monitor", "release", "ood", "site", "dialogue", "conformal", "subgroup"])
+    parser.add_argument("experiment", nargs="?", choices=["synthetic", "image", "repeat", "selective", "monitor", "release", "ood", "site", "dialogue", "conformal", "subgroup", "recalibrate"])
     parser.add_argument("--profile", choices=["toy"], default="toy")
     parser.add_argument("--config", type=Path)
     parser.add_argument("--output", type=Path, default=Path("runs/rel-toy"))
@@ -45,7 +46,13 @@ def main(argv=None):
     if args.runs:
         parser.error("--runs is only for view")
     if args.experiment is None:
-        parser.error("run requires an experiment (synthetic, image, repeat, selective, monitor, release, ood, site, dialogue, conformal, subgroup)")
+        parser.error("run requires an experiment (synthetic, image, repeat, selective, monitor, release, ood, site, dialogue, conformal, subgroup, recalibrate)")
+    if args.experiment == "recalibrate":
+        if args.config or args.dataset or args.sha256 or args.confirm_data_terms or args.medmnistc or args.medmnistc_sha256 or args.seeds is not None or args.data_seed is not None:
+            parser.error("recalibrate only accepts --output")
+        run_recalibration_audit(args.output)
+        print(f"Recalibration audit artifacts: {args.output}")
+        return
     if args.experiment == "subgroup":
         if args.config or args.dataset or args.sha256 or args.confirm_data_terms or args.medmnistc or args.medmnistc_sha256 or args.seeds is not None or args.data_seed is not None:
             parser.error("subgroup only accepts --output")
