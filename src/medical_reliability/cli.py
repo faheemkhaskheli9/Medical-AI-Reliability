@@ -5,6 +5,7 @@ from pathlib import Path
 from .experiment import DEFAULT_CONFIG, run
 from .image_experiment import run_image
 from .monitoring import run_monitoring
+from .ood import run_ood
 from .release import run_release_suite
 from .repeated import run_repeated
 from .selective_experiment import run_selective
@@ -13,7 +14,7 @@ from .selective_experiment import run_selective
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Synthetic reliability benchmark")
     parser.add_argument("command", choices=["run"])
-    parser.add_argument("experiment", choices=["synthetic", "image", "repeat", "selective", "monitor", "release"])
+    parser.add_argument("experiment", choices=["synthetic", "image", "repeat", "selective", "monitor", "release", "ood"])
     parser.add_argument("--profile", choices=["toy"], default="toy")
     parser.add_argument("--config", type=Path)
     parser.add_argument("--output", type=Path, default=Path("runs/rel-toy"))
@@ -29,6 +30,16 @@ def main(argv=None):
     parser.add_argument("--seeds", nargs="+", type=int)
     parser.add_argument("--data-seed", type=int)
     args = parser.parse_args(argv)
+    if args.experiment == "ood":
+        if args.config or args.medmnistc or args.medmnistc_sha256 or args.seeds is not None:
+            parser.error("ood does not accept --config, --medmnistc, or --seeds")
+        if args.dataset and (not args.sha256 or not args.confirm_data_terms):
+            parser.error("local data requires --sha256 and --confirm-data-terms")
+        if not args.dataset and (args.sha256 or args.confirm_data_terms):
+            parser.error("--sha256 and --confirm-data-terms require --dataset")
+        run_ood(args.output, args.dataset, args.sha256, args.confirm_data_terms, data_seed=args.data_seed)
+        print(f"OOD detection artifacts: {args.output}")
+        return
     if args.experiment in ("monitor", "release"):
         if args.config or args.dataset or args.sha256 or args.confirm_data_terms or args.medmnistc or args.medmnistc_sha256 or args.seeds is not None or args.data_seed is not None:
             parser.error(f"{args.experiment} does not accept dataset, config, or seed-list overrides")

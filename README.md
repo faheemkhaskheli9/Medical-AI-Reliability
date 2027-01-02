@@ -108,6 +108,10 @@ Run `rel run selective --output runs/selective-toy` to compare single-model conf
 
 Run `rel run monitor --output runs/monitor-toy` for time-window drift monitoring with delayed labels (clean-dev-calibrated input KS, output score KS, and delayed Brier monitors), and `rel run release --output runs/release-toy` for the planted-regression candidate release gate (`pass` / `fail` / `inconclusive`, no auto-deployment). See [Phase 6 plan and measured results](experiments/phase6_monitoring_release.md) and [BENCHMARK_CARD.md](BENCHMARK_CARD.md).
 
+### OOD vs. error detection (R06, REL-014) and calibrator comparison
+
+Run `rel run ood --output runs/ood-toy` (or pass `--dataset ... --sha256 ... --confirm-data-terms`) to compare `neg_confidence`, `predictive_entropy`, `neg_energy`, and penultimate-feature `mahalanobis` separately on OOD detection and individual error detection, alongside `raw`, `temperature`, `platt`, and `isotonic` calibration under shift. See [Phase 7 plan and measured results](experiments/phase7_ood_calibration.md).
+
 ## License
 
 [MIT](LICENSE)
