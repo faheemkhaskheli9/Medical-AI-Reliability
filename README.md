@@ -1,6 +1,6 @@
 # Medical AI Reliability
 
-**Status:** Version 0.2.0: synthetic tabular and paired image-corruption pilots executed; real medical image and external-site validation remain pending.
+**Status:** Version 0.3.0: synthetic shift, selective prediction, OOD vs. error detection, delayed-label drift monitoring, release-gate, and offline viewer pilots implemented; real medical image and external-site validation remain pending.
 
 ## Quickstart: implemented synthetic pilot (v0.1.0)
 

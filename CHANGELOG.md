@@ -1,0 +1,29 @@
+# Changelog
+
+All notable changes to `medical-ai-reliability` are documented in this file.
+This repository is research software only and is not validated for clinical care.
+
+## [0.3.0] - 2027-01-02
+
+### Added
+- Zero-dependency offline HTML research viewer (`rel view`) with non-clinical banner, provenance, limitations, condition/method filters, and failure-only inspection (#7).
+- `R06` OOD vs. error detection baselines (`rel run ood`: `neg_confidence`, `predictive_entropy`, `neg_energy`, train-fitted penultimate `mahalanobis`) plus `PlattScaler` and `IsotonicCalibrator` (`REL-014`) (#6).
+- `R07` delayed-label drift monitoring replay (`rel run monitor`, `REL-015`–`016`) and candidate release regression gate (`rel run release`, `REL-017`) (#3).
+- Verified local MedMNIST-C zip archive adapter, uncertainty adapters (`SingleModelAdapter`, `MCDropoutAdapter`, `TinyCNNEnsemble`), and `R05` matched-coverage selective evaluation (`rel run selective`) (#2).
+- `BENCHMARK_CARD.md` (`REL-018`) summarizing benchmark suite, failure modes, and limitations (#4).
+- Verified local `--dataset` support in `rel run repeat` (#1).
+- MIT License (#5).
+- Wheel build and installed-CLI verification step in GitHub Actions CI.
+
+## [0.2.0] - 2026-04-01
+
+### Added
+- Pinned public dataset acquisition and SHA-256 verification (`rel data acquire` / `verify`).
+- Fixed-data multi-seed repeatability evaluation (`rel run repeat`).
+- Paired image corruption and calibration evaluation (`rel run image`).
+
+## [0.1.0] - 2026-03-01
+
+### Added
+- Initial synthetic shift calibration and reliability benchmark (`rel run synthetic`).
+- Research governance documents (`RESEARCH_PLAN.md`, `LITERATURE_REVIEW.md`, `IMPLEMENTATION_BLUEPRINT.md`, `BACKLOG.md`).

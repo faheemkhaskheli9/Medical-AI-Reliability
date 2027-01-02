@@ -24,3 +24,9 @@ jobs:
       - run: rel run release --output runs/release-smoke
       - run: rel run ood --output runs/ood-smoke
       - run: rel view --runs runs/monitor-smoke runs/release-smoke runs/ood-smoke --output runs/viewer.html
+      - name: Build wheel and verify installed CLI
+        run: |
+          python -m pip wheel --no-deps -w dist .
+          python -m pip install --no-deps --force-reinstall dist/*.whl
+          rel --help
+          python -c "import importlib.metadata, medical_reliability; assert 'site-packages' in medical_reliability.__file__; assert medical_reliability.__version__ == importlib.metadata.version('medical-ai-reliability')"
