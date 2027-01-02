@@ -2,6 +2,7 @@ import argparse
 import json
 from pathlib import Path
 
+from .conformal import run_conformal
 from .dialogue import run_dialogue
 from .experiment import DEFAULT_CONFIG, run
 from .image_experiment import run_image
@@ -17,7 +18,7 @@ from .viewer import render_viewer
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Synthetic reliability benchmark")
     parser.add_argument("command", choices=["run", "view"])
-    parser.add_argument("experiment", nargs="?", choices=["synthetic", "image", "repeat", "selective", "monitor", "release", "ood", "site", "dialogue"])
+    parser.add_argument("experiment", nargs="?", choices=["synthetic", "image", "repeat", "selective", "monitor", "release", "ood", "site", "dialogue", "conformal"])
     parser.add_argument("--profile", choices=["toy"], default="toy")
     parser.add_argument("--config", type=Path)
     parser.add_argument("--output", type=Path, default=Path("runs/rel-toy"))
@@ -43,7 +44,13 @@ def main(argv=None):
     if args.runs:
         parser.error("--runs is only for view")
     if args.experiment is None:
-        parser.error("run requires an experiment (synthetic, image, repeat, selective, monitor, release, ood, site, dialogue)")
+        parser.error("run requires an experiment (synthetic, image, repeat, selective, monitor, release, ood, site, dialogue, conformal)")
+    if args.experiment == "conformal":
+        if args.config or args.dataset or args.sha256 or args.confirm_data_terms or args.medmnistc or args.medmnistc_sha256 or args.seeds is not None or args.data_seed is not None:
+            parser.error("conformal only accepts --output")
+        run_conformal(args.output)
+        print(f"Conformal set coverage artifacts: {args.output}")
+        return
     if args.experiment == "dialogue":
         if args.config or args.dataset or args.sha256 or args.confirm_data_terms or args.medmnistc or args.medmnistc_sha256 or args.seeds is not None or args.data_seed is not None:
             parser.error("dialogue only accepts --output")
