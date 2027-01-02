@@ -30,6 +30,12 @@ class TinyCNN:
         logits = pooled @ self.head + self.intercept[0]
         return windows, z, features, pooled, logits
 
+    def pooled_features(self, images, batch_size=64):
+        if not len(images):
+            raise ValueError("empty image batch")
+        return np.concatenate([self._forward(images[i:i+batch_size])[3]
+                               for i in range(0, len(images), batch_size)])
+
     def logits(self, images, batch_size=64):
         if not len(images):
             raise ValueError("empty image batch")

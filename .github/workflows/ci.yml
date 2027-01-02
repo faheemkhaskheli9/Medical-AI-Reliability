@@ -22,3 +22,4 @@ jobs:
       - run: rel run selective --ensemble-size 2 --mc-passes 4 --output runs/selective-smoke
       - run: rel run monitor --output runs/monitor-smoke
       - run: rel run release --output runs/release-smoke
+      - run: rel run ood --output runs/ood-smoke
