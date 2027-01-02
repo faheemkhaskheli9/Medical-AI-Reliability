@@ -3,6 +3,13 @@
 All notable changes to `medical-ai-reliability` are documented in this file.
 This repository is research software only and is not validated for clinical care.
 
+## [0.4.0] - 2027-01-02
+
+### Added
+- Label-free performance estimation comparators (`ATCEstimator` and `DoCEstimator`) in `rel run monitor` with `est_error_mae` evaluated alongside `input_ks`, `score_ks`, and `delayed_brier` (#11).
+- Multi-site shift adapter (WILDS Camelyon17 schema enforcing hospital-site and slide-level disjointness) and ERM vs. exponentiated-gradient Group DRO harness (`rel run site`, `R04`, `REL-010`–`011`) with slide-cluster bootstrap ΔBrier (#10).
+- Full-method prior-art contrast table (`REL-002` closed for the synthetic/local suite) in `LITERATURE_REVIEW.md` and updated `BENCHMARK_CARD.md` (#9).
+
 ## [0.3.0] - 2027-01-02
 
 ### Added
