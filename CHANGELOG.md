@@ -3,6 +3,11 @@
 All notable changes to `medical-ai-reliability` are documented in this file.
 This repository is research software only and is not validated for clinical care.
 
+## [0.5.0] - 2027-01-02
+
+### Added
+- Synthetic clinical dialogue reliability fixtures and deterministic rule-based verifier (`rel run dialogue`, `REL-021`–`022`) separating grounding, policy/allergy, clarification, red-flag escalation, and over-refusal failures across 4 candidate responders (#13).
+
 ## [0.4.0] - 2027-01-02
 
 ### Added
