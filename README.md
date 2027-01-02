@@ -112,11 +112,15 @@ Run `rel run monitor --output runs/monitor-toy` for time-window drift monitoring
 
 Run `rel run ood --output runs/ood-toy` (or pass `--dataset ... --sha256 ... --confirm-data-terms`) to compare `neg_confidence`, `predictive_entropy`, `neg_energy`, and penultimate-feature `mahalanobis` separately on OOD detection and individual error detection, alongside `raw`, `temperature`, `platt`, and `isotonic` calibration under shift. See [Phase 7 plan and measured results](experiments/phase7_ood_calibration.md).
 
+### Multi-site shift (R04, REL-010–011)
+
+Run `rel run site --output runs/site-toy` (or pass a verified local Camelyon17-schema NPZ with `--dataset ... --sha256 ... --confirm-data-terms`) to enforce hospital-site and slide-level split disjointness and compare ERM vs. exponentiated-gradient Group DRO (raw and `id_val`-calibrated) with slide-grouped bootstrap Brier deltas and worst-site error.
+
 ### Offline research viewer
 
 Generate a self-contained HTML viewer from completed runs:
 ```bash
-rel view --runs runs/monitor-toy runs/release-toy runs/ood-toy --output runs/viewer.html
+rel view --runs runs/monitor-toy runs/release-toy runs/ood-toy runs/site-toy --output runs/viewer.html
 ```
 
 ## License
