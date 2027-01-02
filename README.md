@@ -112,6 +112,13 @@ Run `rel run monitor --output runs/monitor-toy` for time-window drift monitoring
 
 Run `rel run ood --output runs/ood-toy` (or pass `--dataset ... --sha256 ... --confirm-data-terms`) to compare `neg_confidence`, `predictive_entropy`, `neg_energy`, and penultimate-feature `mahalanobis` separately on OOD detection and individual error detection, alongside `raw`, `temperature`, `platt`, and `isotonic` calibration under shift. See [Phase 7 plan and measured results](experiments/phase7_ood_calibration.md).
 
+### Offline research viewer
+
+Generate a self-contained HTML viewer from completed runs:
+```bash
+rel view --runs runs/monitor-toy runs/release-toy runs/ood-toy --output runs/viewer.html
+```
+
 ## License
 
 [MIT](LICENSE)
