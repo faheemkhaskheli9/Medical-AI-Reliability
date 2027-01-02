@@ -23,7 +23,8 @@ jobs:
       - run: rel run monitor --output runs/monitor-smoke
       - run: rel run release --output runs/release-smoke
       - run: rel run ood --output runs/ood-smoke
-      - run: rel view --runs runs/monitor-smoke runs/release-smoke runs/ood-smoke --output runs/viewer.html
+      - run: rel run site --output runs/site-smoke
+      - run: rel view --runs runs/monitor-smoke runs/release-smoke runs/ood-smoke runs/site-smoke --output runs/viewer.html
       - name: Build wheel and verify installed CLI
         run: |
           python -m pip wheel --no-deps -w dist .

@@ -45,18 +45,26 @@ class TinyCNN:
     def predict(self, images):
         return expit(self.logits(images))
 
-    def loss_gradients(self, images, labels):
+    def loss_gradients(self, images, labels, sample_weights=None):
         y = np.asarray(labels, float)
         windows, z, _, pooled, logits = self._forward(images)
         if y.shape != logits.shape or not np.isin(y, [0, 1]).all():
             raise ValueError("invalid binary labels")
-        loss = np.mean(np.logaddexp(0., logits) - y * logits)
-        d = (expit(logits) - y) / len(y)
+        per_sample = np.logaddexp(0., logits) - y * logits
+        if sample_weights is None:
+            w = np.full(len(y), 1.0 / len(y), dtype=float)
+        else:
+            sw = np.asarray(sample_weights, dtype=float)
+            if sw.shape != y.shape or not np.isfinite(sw).all() or np.any(sw < 0) or sw.sum() <= 0:
+                raise ValueError("invalid sample weights")
+            w = sw / sw.sum()
+        loss = float(np.sum(w * per_sample))
+        d = (expit(logits) - y) * w
         dz = (d[:, None, None, None] * self.head[None, None, None, :]
               * (z > 0.) / (z.shape[1] * z.shape[2]))
         dk = np.einsum("nhwf,nhwij->fij", dz, windows, optimize=True)
         db = dz.sum(axis=(0, 1, 2))
-        return float(loss), [dk, db, pooled.T @ d, np.array([d.sum()])]
+        return loss, [dk, db, pooled.T @ d, np.array([d.sum()])]
 
     def fit(self, x, y, *, seed=41, epochs=12, batch_size=32, lr=.035):
         if len(x) < 2 or len(np.unique(y)) != 2 or epochs < 1 or batch_size < 1 or lr <= 0:

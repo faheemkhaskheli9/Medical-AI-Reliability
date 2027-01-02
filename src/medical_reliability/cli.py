@@ -9,13 +9,14 @@ from .ood import run_ood
 from .release import run_release_suite
 from .repeated import run_repeated
 from .selective_experiment import run_selective
+from .site_shift import run_site_shift
 from .viewer import render_viewer
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Synthetic reliability benchmark")
     parser.add_argument("command", choices=["run", "view"])
-    parser.add_argument("experiment", nargs="?", choices=["synthetic", "image", "repeat", "selective", "monitor", "release", "ood"])
+    parser.add_argument("experiment", nargs="?", choices=["synthetic", "image", "repeat", "selective", "monitor", "release", "ood", "site"])
     parser.add_argument("--profile", choices=["toy"], default="toy")
     parser.add_argument("--config", type=Path)
     parser.add_argument("--output", type=Path, default=Path("runs/rel-toy"))
@@ -41,7 +42,17 @@ def main(argv=None):
     if args.runs:
         parser.error("--runs is only for view")
     if args.experiment is None:
-        parser.error("run requires an experiment (synthetic, image, repeat, selective, monitor, release, ood)")
+        parser.error("run requires an experiment (synthetic, image, repeat, selective, monitor, release, ood, site)")
+    if args.experiment == "site":
+        if args.config or args.medmnistc or args.medmnistc_sha256 or args.seeds is not None:
+            parser.error("site does not accept --config, --medmnistc, or --seeds")
+        if args.dataset and (not args.sha256 or not args.confirm_data_terms):
+            parser.error("local data requires --sha256 and --confirm-data-terms")
+        if not args.dataset and (args.sha256 or args.confirm_data_terms):
+            parser.error("--sha256 and --confirm-data-terms require --dataset")
+        run_site_shift(args.output, args.dataset, args.sha256, args.confirm_data_terms, data_seed=args.data_seed)
+        print(f"Multi-site shift artifacts: {args.output}")
+        return
     if args.experiment == "ood":
         if args.config or args.medmnistc or args.medmnistc_sha256 or args.seeds is not None:
             parser.error("ood does not accept --config, --medmnistc, or --seeds")
